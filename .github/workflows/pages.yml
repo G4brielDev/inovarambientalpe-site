@@ -1,0 +1,36 @@
+name: Publicar site no dominio proprio
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: G4brielDev/portfolio
+          path: src
+      - name: Preparar site da Inovar na raiz
+        run: |
+          mkdir -p _site
+          cp -a src/inovar-ambiental/. _site/
+          echo 'inovarambientalpe.com.br' > _site/CNAME
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
